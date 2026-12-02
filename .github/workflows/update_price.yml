@@ -1,0 +1,33 @@
+name: Update Stock Prices
+
+on:
+  schedule:
+    # UTC 기준 00:00~06:50 (한국 시간 09:00~15:50), 월~금 10분 간격 실행
+    - cron: '*/10 0-6 * * 1-5'
+  workflow_dispatch: # GitHub 웹에서 수동 실행 테스트용
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run fetch_price.py
+        run: python fetch_price.py
+
+      - name: Commit and push if changed
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@://github.com"
+          git add market_prices.csv
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update market_prices.csv" && git push)
