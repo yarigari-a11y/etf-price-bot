@@ -22,8 +22,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run fetch_price.py
-        run: python fetch_price.py
+      - name: Run fetch.py
+        run: python fetch.py
 
       - name: Commit and push if changed
         run: |
